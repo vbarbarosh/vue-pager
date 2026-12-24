@@ -5,9 +5,12 @@ for a page and holds what it returned. How it is used: [README.md](README.md).
 
 ## What has to hold
 
-- **One code for Vue 2.7 and Vue 3.** `src/vue_pager.js` takes from `vue` only
+- **One code for Vue 2.7 and Vue 3.** `src/make_pager.js` takes from Vue only
   `reactive` and `nextTick`, which both export, and never asks which one it
   runs on. Vue 2.6 has no `reactive`.
+- **One Vue in an app.** The pager runs on the app's own copy of Vue: two copies
+  do not see each other's changes. So Vue comes into `make_pager` as an
+  argument, and `import` and `require` have an entry each.
 - **`vue` and `bluebird` belong to the page.** They are peer dependencies and
   are never built into `dist/`, which reads them from the globals `Vue` and
   `Promise`. The native promise is not enough: the code calls `Promise.method`.
@@ -23,9 +26,13 @@ for a page and holds what it returned. How it is used: [README.md](README.md).
 
 ## How it is built
 
-- `src/vue_pager.js`: the whole library, the `main` of the package
+- `src/make_pager.js`: the whole library
+- `src/vue_pager.mjs`, `src/vue_pager.js`: the entries for `import` and for
+  `require`. Each hands `make_pager` the Vue that its kind of app has
 - `src/vue_pager.test.js`: its tests, run by mocha on Vue 2.7 and on Vue 3
 - `tests/vue2.js`: puts Vue 2.7 in the place of Vue 3 for the first of the two runs
+- `tests/app.test.js`: the package bundled into an app beside the app's own Vue,
+  on both versions
 - `dist/`: the build for a script tag, the global `vue_pager`, plain and
   minified. Only a release commits it: a change to `src/` goes in without it
 - `docs/`: [the demos](https://vbarbarosh.github.io/vue-pager/docs/), a page
@@ -73,7 +80,8 @@ How the work is done, read before the first edit:
 Rules that apply:
 
 - all code, the scripts of the pages included: CORE, NAME, VAR, FN, FMT, FLOW,
-  FILE, LINT-01 to LINT-07. The library and its scripts are CommonJS (LINT-07)
+  FILE, LINT-01 to LINT-07. The library and its scripts are CommonJS (LINT-07),
+  but for `src/vue_pager.mjs`
 - the pages in `docs/`: CSS, LINT-08, LINT-09, UI, UIM-01 to UIM-03, UIM-13 to
   UIM-15, VUE-03 to VUE-06, VUE-15 to VUE-19, VUE-25
 - the project: PROJ, REL, GIT
@@ -86,7 +94,7 @@ Rules that do not apply:
 - LOG: a library keeps no log
 - FILE-17: the module format of the rulebook's own repository
 - PROJ-05 to PROJ-08, PROJ-18, PROJ-19: a library has no runtime state, no
-  configuration and no image, and this one is a single file
+  configuration and no image, and this one is a single part
 - CSS-08, CSS-09, LINT-10 to LINT-12: no Sass, no `#-` classes, no `.vue` files
 - the rest of UIM and of VUE: the pages take no files, change nothing that is
   kept, have no forms, search or icons, and share no component

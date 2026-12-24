@@ -7,6 +7,14 @@
   "main": "src/vue_pager.js",
   "unpkg": "dist/vue-pager.js",
   "jsdelivr": "dist/vue-pager.js",
+  "exports": {
+    ".": {
+      "import": "./src/vue_pager.mjs",
+      "default": "./src/vue_pager.js"
+    },
+    "./src/vue_pager": "./src/vue_pager.js",
+    "./*": "./*"
+  },
   "files": [
     "src",
     "dist/*.js"
@@ -18,7 +26,8 @@
   ],
   "scripts": {
     "build": "webpack",
-    "test": "npm run test:vue2 && npm run test:vue3",
+    "test": "npm run test:vue2 && npm run test:vue3 && npm run test:app",
+    "test:app": "mocha tests/*.test.js",
     "test:vue2": "mocha --require ./tests/vue2.js src/*.test.js",
     "test:vue3": "mocha src/*.test.js"
   },
