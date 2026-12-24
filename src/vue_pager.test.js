@@ -3,9 +3,9 @@ const Vue = require('vue');
 const assert = require('assert');
 const vue_pager = require('./vue_pager');
 
-describe('vue_pager', function () {
+describe(`vue_pager • Vue ${Vue.version}`, function () {
     it('should handle basic response', async function () {
-        const app = new Vue({data: {pager: vue_pager(() => ({limit: 5, offset: 0, total: 3, items: [1,2,3]}))}});
+        const app = make_app({data: {pager: vue_pager(() => ({limit: 5, offset: 0, total: 3, items: [1,2,3]}))}});
         await wait(app, 'pager.items');
         const {limit, offset, total, items} = app.pager;
         const having = {limit, offset, total, items: items.slice()};
@@ -13,7 +13,7 @@ describe('vue_pager', function () {
         assert.deepStrictEqual(having, expecting);
     });
     it('should handle response with no items', async function () {
-        const app = new Vue({data: {pager: vue_pager(() => ({limit: 0, offset: 0, total: 0, items: []}))}});
+        const app = make_app({data: {pager: vue_pager(() => ({limit: 0, offset: 0, total: 0, items: []}))}});
         await wait(app, 'pager.items');
         const {limit, offset, total, items} = app.pager;
         const having = {limit, offset, total, items: items.slice()};
@@ -22,7 +22,7 @@ describe('vue_pager', function () {
     });
     it('should reset error on successful response', async function () {
         let fn = function () { throw new Error(); };
-        const app = new Vue({data: {pager: vue_pager(() => fn(), {onerror: false})}});
+        const app = make_app({data: {pager: vue_pager(() => fn(), {onerror: false})}});
         await wait(app, 'pager.error');
         assert(app.pager.error !== null);
         fn = function () { return {limit: 0, offset: 0, total: 0, items: []}; };
@@ -31,7 +31,7 @@ describe('vue_pager', function () {
         assert(app.pager.error === null);
     });
     it('Edge case • Wait until pager received first response', async function () {
-        const app = new Vue({
+        const app = make_app({
             data: {
                 pager: null,
             },
@@ -80,7 +80,7 @@ describe('vue_pager', function () {
     describe('refresh', function() {
         it('should not initiate new request when old one is still loading', async function () {
             const calls = [];
-            const app = new Vue({
+            const app = make_app({
                 data: {
                     pager: vue_pager(function (query) {
                         calls.push(query);
@@ -101,6 +101,17 @@ describe('vue_pager', function () {
         });
     });
 });
+
+function make_app(options)
+{
+    if (!Vue.createRenderer) {
+        return new Vue(options);
+    }
+    // Vue 3 wants `data` as a function, and gives `$watch` only to a mounted app.
+    // The renderer draws nothing, so no DOM is needed.
+    const renderer = Vue.createRenderer({createComment: () => ({}), insert: () => {}});
+    return renderer.createApp({...options, data: () => options.data, render: () => null}).mount({});
+}
 
 function wait(app, prop)
 {

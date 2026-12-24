@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const Promise = require('bluebird');
-const cherio = require('cherio');
+const cheerio = require('cheerio');
 const fs = require('fs');
 
 const fs_read = Promise.promisify(fs.readFile);
@@ -11,7 +11,7 @@ async function main()
     const out = [];
     for (let i = 2, end = process.argv.length; i < end; ++i) {
         const file = process.argv[i];
-        const $ = cherio.load(await fs_read(file));
+        const $ = cheerio.load(await fs_read(file));
         const html = str_strip_line_spaces($('#html').html());
         const js = str_strip_line_spaces($('#js').html());
         const js_deps = $('script[src][data-include]').map(function () { return $(this).attr('src'); }).toArray();

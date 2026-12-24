@@ -22,7 +22,9 @@ function render_config(mode)
                     use: {
                         loader: 'babel-loader',
                         options: {
-                            presets: ['@babel/preset-env']
+                            presets: ['@babel/preset-env'],
+                            // All browsers: by default Babel compiles for the current ones only
+                            targets: '>= 0%',
                         },
                     },
                 },

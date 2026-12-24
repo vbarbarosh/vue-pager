@@ -24,7 +24,8 @@ for a page and holds what it returned. How it is used: [README.md](README.md).
 ## How it is built
 
 - `src/vue_pager.js`: the whole library, the `main` of the package
-- `src/vue_pager.test.js`: its tests, run by mocha on the installed Vue
+- `src/vue_pager.test.js`: its tests, run by mocha on Vue 2.7 and on Vue 3
+- `tests/vue2.js`: puts Vue 2.7 in the place of Vue 3 for the first of the two runs
 - `dist/`: the build for a script tag, the global `vue_pager`, plain and
   minified. Only a release commits it: a change to `src/` goes in without it
 - `docs/`: [the demos](https://vbarbarosh.github.io/vue-pager/docs/), a page
@@ -36,7 +37,8 @@ for a page and holds what it returned. How it is used: [README.md](README.md).
 
 ## Commands
 
-- `npm ci`: the dependencies, after `git pull`
+- `npm ci`: the dependencies, after `git pull`. The tools need Node 22.18 or newer,
+  in the 24 line 24.11
 - `bin/test`: the tests
 - `bin/build`: writes `dist/`
 - `bin/release major|minor|patch`: from a clean tree only: the tests, the
